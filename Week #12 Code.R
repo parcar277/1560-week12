@@ -54,6 +54,8 @@ percentage_satisfied <- function(rates, placement) {
 test_result <- percentage_satisfied(example_rates, example_placement)
 test_result
 
+#_______________________
+
 #Maisie's approach to creating the columns, still a work in progress :)
 #Clean data, same as in Lab 11
 bikes <- bikes_raw %>%
@@ -65,7 +67,9 @@ bikes <- bikes_raw %>%
 
 rates <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
 simulation_one_day <- simulate_arrivals(rates, "2022-02-16", "2022-02-17")
-unique(simulation_one_day$origin)
+#calculate number of unique stations --> 17
+unique(rates$origin)
+
 
 #Simulation for one day
 simulation_one <- simulation_one_day
