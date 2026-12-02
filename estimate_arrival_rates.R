@@ -1,6 +1,10 @@
 # Function that estimates the rate of user requests to travel from 
 # origin station to destination station during a certain hour, in requests per hour. 
 
+library(tidyverse)
+library(testthat)
+set.seed(1560)
+
 ## not sure if we want to keep all these tests
 ## add roxygen?
 bikes_raw <- read.csv("~/STAT1560/Data_export/sample_bike.csv")
