@@ -167,7 +167,7 @@ estimate_percentage <- function(rates, placement) {
 # }
 # 
 
-#WORKING FUNCTION
+#Create function to simulate one day 
 
 estimate_percentage <- function(rates, cumulative_inventory) {
   
