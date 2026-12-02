@@ -266,39 +266,39 @@ result
 
 
 #Creating the function 
-rates <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
+sim <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
 
 for(i in 1:100) {
   
-  rates <- simulate_arrivals(rates, "2022-02-16", "2022-02-17")
+  sim <- simulate_arrivals(sim, "2022-02-16", "2022-02-17")
   
-estimate_percentage <- function(rates, cumulative_inventory) {
+estimate_percentage <- function(sim, cumulative_inventory) {
  
-  for(i in 1:nrow(rates)) {
+  for(i in 1:nrow(sim)) {
     
-    origin_station <- rates$origin[i] #Find origin station
-    rates$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
+    origin_station <- sim$origin[i] #Find origin station
+    sim$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
     
-    if(rates$cumulative_inventory[i] > 0) {
+    if(sim$cumulative_inventory[i] > 0) {
     cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
       
     }
     
-    destination_station <- rates$destination[i] #Find destination station
+    destination_station <- sim$destination[i] #Find destination station
     cumulative_inventory[destination_station] <- (cumulative_inventory[destination_station] + 1)
     
   }
   
-  for(i in 1:nrow(rates)) {
-    if (rates$cumulative_inventory[i] == 0) {
-      rates$satisfied[i] <- 0
+  for(i in 1:nrow(sim)) {
+    if (sim$cumulative_inventory[i] == 0) {
+      sim$satisfied[i] <- 0
     } else {
-      rates$satisfied[i] <- 1
+      sim$satisfied[i] <- 1
     }
   }
   
   simulation_one
-  percentage <- sum(rates$satisfied) / nrow(simulation_one)
+  percentage <- sum(sim$satisfied) / nrow(sim)
   return(percentage)
   
 }
