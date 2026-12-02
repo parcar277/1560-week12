@@ -70,32 +70,33 @@ stations <- c(10, 11, 12, 13, 16, 17, 18, 19, 21, 22, 23, 4,
              5, 6, 7, 8, 9)
 cumulative_inventory <- rep(5, 17) #There are 17 stations, thus 17 inventory sums 
 names(cumulative_inventory) <- stations 
-cumulative_inventory
+cumulative_inventory  ## pre-trip inventory!
+
+#Create new column that compares the cumulative inventory to zero
+simulation_one$satisfied <- NA
 
 #Print the cumulative inventory for each origin station before the trip
 #Subtract origin station inventory
 #Add to destination station inventory 
-for(i in 1:length(simulation_one)) {
+for(i in 1:nrow(simulation_one)) {
   
   origin_station <- simulation_one$origin[i] #Find origin station
   simulation_one$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
-  cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
+  
+  ## added if statement to stop negative values, but we might want to store those somewhere to measure demand.
+  if (simulation_one$cumulative_inventory[i] > 0) { 
+    simulation_one$satisfied[i] <- 1
+    cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
+    
+  } else {
+    simulation_one$satisfied[i] <- 0
+  }
   
   destination_station <- simulation_one$destination[i] #Find destination station
   cumulative_inventory[destination_station] <- (cumulative_inventory[destination_station] + 1)
   
 }
 
-#Create new column that compares the cumulative inventory to zero
-simulation_one$satisfied <- NA
-
-for(i in 1:length(simulation_one)) {
-  if (cumulative_inventory[i] == 0) {
-    simulation_one$satisfied[i] <- 0
-  } else {
-    simulation_one$satisfied[i] <- 1
-  }
-}
-
 simulation_one
 percentage <- sum(simulation_one$satisfied) / nrow(simulation_one)
+
