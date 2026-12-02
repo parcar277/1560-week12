@@ -46,7 +46,7 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
     stop("The window must start on the hour and cover a whole number of days.")
   }
   
-  # EVENT TABLE (TAKEN FROM WEEK 10)
+  # EVENT TABLE
   # priority orders events with the same time:
   # 1 = rebalancing addition, 2 = customer departure,
   # 3 = customer arrival, 4 = rebalancing removal
