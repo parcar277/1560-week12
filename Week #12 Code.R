@@ -213,3 +213,5 @@ cumulative_inventory
 
 result <- estimate_percentage(simulation_one_day, cumulative_inventory)
 result
+
+#Using the same function, update to simulate 100 - 200 days 
