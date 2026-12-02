@@ -97,6 +97,73 @@ for(i in 1:nrow(simulation_one)) {
   
 }
 
+## new column that compares the cumulative inventory to zero
+station_demand <- data.frame(station_id = NA,
+                             request_demand = NA)
+
+simulation_one$request_demand <- "regular"
+
+for (i in nrow(simulation_one)) {
+  if (simulation_one$cumulative_inventory[i]) {
+    
+  }
+}
+
 simulation_one
 percentage <- sum(simulation_one$satisfied) / nrow(simulation_one)
+
+
+
+
+###################################################################################################################
+###################################################################################################################
+###################################################################################################################
+
+# simulation_one <- simulation_one_day
+# #This output has origin station, destination, and arrival/depature time
+# #We want to add a column that prints the number of bikes that are available before than trip, and then updates the count of bikes
+# 
+# #Placement
+# stations <- c(10, 11, 12, 13, 16, 17, 18, 19, 21, 22, 23, 4,
+#               5, 6, 7, 8, 9)
+# cumulative_inventory <- rep(5, 17) #There are 17 stations, thus 17 inventory sums 
+# names(cumulative_inventory) <- stations 
+# cumulative_inventory  ## pre-trip inventory!
+# 
+# #Create new column that compares the cumulative inventory to zero
+# simulation_one$satisfied <- NA
+# 
+# ## create column that tells if a trip is viable
+# simulation_one$station_state <- NA_character_
+# 
+# #Print the cumulative inventory for each origin station before the trip
+# #Subtract origin station inventory
+# #Add to destination station inventory 
+# for(i in 1:nrow(simulation_one)) {
+#   
+#   origin_station <- simulation_one$origin[i] #Find origin station
+#   simulation_one$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
+#   
+#   ## added if statement to stop negative values, but we might want to store those somewhere to measure demand.
+#   if (simulation_one$cumulative_inventory[i] > 0 & simulation_one$cumulative_inventory[i] <= 5) { 
+#     simulation_one$satisfied[i] <- 1
+#     simulation_one$station_state[i] <- "trip completed"
+#     
+#     cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
+#     
+#   } else if (simulation_one$cumulative_inventory[i] > 5) {
+#     simulation_one$station_state[i] <- "inventory full"
+#     simulation_one$satisfied[i] <- 0
+#     
+#   } else {
+#     simulation_one$station_state[i] <- "inventory empty"
+#     simulation_one$satisfied[i] <- 0
+#   }
+#   
+#   destination_station <- simulation_one$destination[i] #Find destination station
+#   cumulative_inventory[destination_station] <- (cumulative_inventory[destination_station] + 1)
+#   
+# }
+# 
+
 
