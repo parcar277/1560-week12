@@ -264,46 +264,54 @@ result
 
 #SIMULATION
 
+cumulative_inventory <- rep(25, 17) #There are 17 stations, thus 17 inventory sums 
+names(cumulative_inventory) <- stations 
+rates1 <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
 
-#Creating the function 
-sim <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
 
+p <- rep(0,100)
 for(i in 1:100) {
   
-  sim <- simulate_arrivals(sim, "2022-02-16", "2022-02-17")
-  
-estimate_percentage <- function(sim, cumulative_inventory) {
- 
-  for(i in 1:nrow(sim)) {
-    
-    origin_station <- sim$origin[i] #Find origin station
-    sim$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
-    
-    if(sim$cumulative_inventory[i] > 0) {
-    cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
-      
-    }
-    
-    destination_station <- sim$destination[i] #Find destination station
-    cumulative_inventory[destination_station] <- (cumulative_inventory[destination_station] + 1)
-    
-  }
-  
-  for(i in 1:nrow(sim)) {
-    if (sim$cumulative_inventory[i] == 0) {
-      sim$satisfied[i] <- 0
-    } else {
-      sim$satisfied[i] <- 1
-    }
-  }
-  
-  simulation_one
-  percentage <- sum(sim$satisfied) / nrow(sim)
-  return(percentage)
+  rates <- simulate_arrivals(rates1, "2022-02-16", "2022-02-17")
+  p[i] <- estimate_percentage(rates, cumulative_inventory)
   
 }
 
-i <- i + 1
+summary(p)
 
+#Confidence interval function from Staack Overflow
+confidence_interval <- function(vector, interval) {
+  # Standard deviation of sample
+  vec_sd <- sd(vector)
+  # Sample size
+  n <- length(vector)
+  # Mean of sample
+  vec_mean <- mean(vector)
+  # Error according to t distribution
+  error <- qt((interval + 1)/2, df = n - 1) * vec_sd / sqrt(n)
+  # Confidence interval as a vector
+  result <- c("lower" = vec_mean - error, "upper" = vec_mean + error)
+  return(result)
 }
 
+confidence_interval(p, 0.95)
+
+
+#Simulation with uneven allocation
+cumulative_inventory <- c(85, 85, 85, 85, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) 
+names(cumulative_inventory) <- stations 
+rates1 <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
+
+
+p <- rep(0,100)
+for(i in 1:100) {
+  
+  rates <- simulate_arrivals(rates1, "2022-02-16", "2022-02-17")
+  p[i] <- estimate_percentage(rates, cumulative_inventory)
+  
+}
+
+summary(p)
+
+
+confidence_interval(p, 0.95)
