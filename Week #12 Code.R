@@ -260,3 +260,50 @@ cumulative_inventory
 
 result <- estimate_percentage(simulation_one_day, cumulative_inventory)
 result
+
+
+#SIMULATION
+
+
+#Creating the function 
+sim <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
+
+for(i in 1:100) {
+  
+  sim <- simulate_arrivals(sim, "2022-02-16", "2022-02-17")
+  
+estimate_percentage <- function(sim, cumulative_inventory) {
+ 
+  for(i in 1:nrow(sim)) {
+    
+    origin_station <- sim$origin[i] #Find origin station
+    sim$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
+    
+    if(sim$cumulative_inventory[i] > 0) {
+    cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
+      
+    }
+    
+    destination_station <- sim$destination[i] #Find destination station
+    cumulative_inventory[destination_station] <- (cumulative_inventory[destination_station] + 1)
+    
+  }
+  
+  for(i in 1:nrow(sim)) {
+    if (sim$cumulative_inventory[i] == 0) {
+      sim$satisfied[i] <- 0
+    } else {
+      sim$satisfied[i] <- 1
+    }
+  }
+  
+  simulation_one
+  percentage <- sum(sim$satisfied) / nrow(sim)
+  return(percentage)
+  
+}
+
+i <- i + 1
+
+}
+
