@@ -55,6 +55,13 @@ test_result <- percentage_satisfied(example_rates, example_placement)
 test_result
 
 #Maisie's approach to creating the columns, still a work in progress :)
+#Clean data, same as in Lab 11
+bikes <- bikes_raw %>%
+  select(-X) %>%
+  mutate(start_station = as.character(start_station),
+         end_station = as.character(end_station),
+         start_time = ymd_hms(start_time, tz = "UTC"),
+         end_time = ymd_hms(end_time, tz = "UTC"))
 
 rates <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
 simulation_one_day <- simulate_arrivals(rates, "2022-02-16", "2022-02-17")
@@ -68,12 +75,9 @@ simulation_one <- simulation_one_day
 #Placement
 stations <- c(10, 11, 12, 13, 16, 17, 18, 19, 21, 22, 23, 4,
              5, 6, 7, 8, 9)
-cumulative_inventory <- rep(5, 17) #There are 17 stations, thus 17 inventory sums 
+cumulative_inventory <- rep(25, 17) #There are 17 stations, thus 17 inventory sums 
 names(cumulative_inventory) <- stations 
-cumulative_inventory  ## pre-trip inventory!
-
-#Create new column that compares the cumulative inventory to zero
-simulation_one$satisfied <- NA
+cumulative_inventory
 
 #Print the cumulative inventory for each origin station before the trip
 #Subtract origin station inventory
@@ -83,13 +87,9 @@ for(i in 1:nrow(simulation_one)) {
   origin_station <- simulation_one$origin[i] #Find origin station
   simulation_one$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
   
-  ## added if statement to stop negative values, but we might want to store those somewhere to measure demand.
-  if (simulation_one$cumulative_inventory[i] > 0) { 
-    simulation_one$satisfied[i] <- 1
-    cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
-    
-  } else {
-    simulation_one$satisfied[i] <- 0
+  if(simulation_one$cumulative_inventory[i] > 0) {
+  cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
+  
   }
   
   destination_station <- simulation_one$destination[i] #Find destination station
@@ -97,20 +97,17 @@ for(i in 1:nrow(simulation_one)) {
   
 }
 
-## new column that compares the cumulative inventory to zero
-station_demand <- data.frame(station_id = NA,
-                             request_demand = NA)
-
-simulation_one$request_demand <- "regular"
-
-for (i in nrow(simulation_one)) {
-  if (simulation_one$cumulative_inventory[i]) {
-    
-  }
-}
 
 simulation_one
 percentage <- sum(simulation_one$satisfied) / nrow(simulation_one)
+percentage
+
+#Creating the function 
+estimate_percentage <- function(rates, placement) {
+  
+  
+  
+}
 
 
 
