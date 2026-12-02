@@ -163,4 +163,49 @@ estimate_percentage <- function(rates, placement) {
 # }
 # 
 
+#WORKING FUNCTION
 
+estimate_percentage <- function(rates, cumulative_inventory) {
+  
+  for(i in 1:nrow(rates)) {
+    
+    origin_station <- rates$origin[i] #Find origin station
+    rates$cumulative_inventory[i] <- cumulative_inventory[origin_station] #Print supply
+    
+    if(rates$cumulative_inventory[i] > 0) {
+    cumulative_inventory[origin_station] <- (cumulative_inventory[origin_station] - 1) #Subtract
+      
+    }
+    
+    destination_station <- rates$destination[i] #Find destination station
+    cumulative_inventory[destination_station] <- (cumulative_inventory[destination_station] + 1)
+    
+  }
+  
+  for(i in 1:nrow(rates)) {
+    if (rates$cumulative_inventory[i] == 0) {
+      rates$satisfied[i] <- 0
+    } else {
+      rates$satisfied[i] <- 1
+    }
+  }
+  
+  simulation_one
+  percentage <- sum(rates$satisfied) / nrow(simulation_one)
+  return(percentage)
+  
+  
+}
+
+
+rates <- estimate_arrival_rates(bikes, "2022-02-16", "2022-02-17")
+simulation_one_day <- simulate_arrivals(rates, "2022-02-16", "2022-02-17")
+
+stations <- c(10, 11, 12, 13, 16, 17, 18, 19, 21, 22, 23, 4,
+              5, 6, 7, 8, 9)
+cumulative_inventory <- rep(25, 17) #There are 17 stations, thus 17 inventory sums 
+names(cumulative_inventory) <- stations 
+cumulative_inventory
+
+result <- estimate_percentage(simulation_one_day, cumulative_inventory)
+result
