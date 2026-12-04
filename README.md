@@ -3,6 +3,14 @@
 INTRODUCTION This repository contains four RStudio files to estimate demand for various bike stations 
 in order to produce the optimal fleet size and allocation that meets all customer requests.
 
+GITIGNORE This file contains the raw CSV file used for this analysis.
+
+MAIN ANALYSIS & RESULTS This file contains our updated functions for evaluating placements. 
+
+PSEUDOCODE This file contains the approach we took to completing this lab. 
+
+BIKE_FUNCTION This file contains the estimate_arrivals and simulate functions from the previous lab, which were used to evaluate placements. 
+
 PLACEMENT RECOMMENDATION
 With an even allocation of 25 bikes per station, on average, the simulation results for 100 days demonstrate that 93.01 percent of the requests are satisfied. The confidence interval is [0.9277676, 0.9327861] and the minimum and maximum values are .8876 and .9570, respectively. This suggests that for a fleet size of 25*17=425, the even allocation placement is satisfying a significant proportion of requests. 
 
