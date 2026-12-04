@@ -101,7 +101,7 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
            next_time = lead(time)) %>%
     ungroup()
   
-  # 5. calculate avalibility for every station for every hour. This allows you to do this accross day as well.
+  # calculate avalibility for every station for every hour. This allows you to do this accross day as well.
   availability <- inventory |>
   #filter to within start and end days 
     filter(time >= window_start, time < window_end, !is.na(next_time)) |>
