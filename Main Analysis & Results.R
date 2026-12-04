@@ -32,9 +32,11 @@ estimate_percentage <- function(simulation, cumulative_inventory) {
     }
   }
   
-  simulation
   percentage <- sum(simulation$satisfied) / nrow(simulation)
-  return(percentage)
+  
+  return(list(simulation = simulation, 
+              percentage = percentage, 
+              cum_inventory = cumulative_inventory))
 }
 
 #Call the above function to estimate percentage satisfied for one day

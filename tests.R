@@ -3,15 +3,39 @@ library(testthat)
 library(tidyverse)
 
 ## RATE ESTIMATION TEST IDEAS
-#calculate one rate by hand adjusted for bike avalibility 
-# MAISIE WROTE THIS ALREADY??
+#calculate one rate by hand adjusted for bike availbility 
+toy2 <- tibble(start_station = c("R", "A"),
+               end_station = c("A", "B"),
+               start_time = ymd_hms(c("2024-01-01 06:00:00", "2024-01-01 06:30:00")),
+               end_time = ymd_hms(c("2024-01-01 06:00:00", "2024-01-01 06:45:00")))
+
+## hand calculations:
+## bike starts at station A (rebalancing), stays at A for 30 minutes,
+## until taken from A -> B
+
+## OBSERVED RATE = 1 departure per day = 1
+## AVAIL = 30 min / 60 min = 0.5
+## ADJ RATE = 1 / 0.5 = 2
+
+test_that("adjusted arrival rate matches hand calculation", {
+  result <- estimate_arrival_rates(toy2, "2024-01-01", "2024-01-02" )
+  
+  row <- result %>%
+    filter(origin == "A", destination == "B", hour == 6)
+  
+  ## checks hand calculations
+  expect_equal(row$observed_rate, 1)
+  expect_equal(row$availability, 0.5)
+  expect_equal(row$rate, 2)
+})
+
 
 ## ARRIVAL SIMULATION TEST IDEAS 
 #test to ensure all rates produce requests -- unsure what this means? 
 ## -- means that the repeated simulations tests should produce requests for all station pairs without missing any
-## THIS TEST DOES NOT WORK, WILL FIX
-test_that("all rates generate requests", {
-  
+
+test_that("all rates produce requests", {
+  ## creates fake tibble for example station pairs for given hours and rates
   rates <- tibble(origin = c("a", "b", "a"),
                   destination = c("c", "b", "c"),
                   hour = c(9, 10, 11),
@@ -19,15 +43,15 @@ test_that("all rates generate requests", {
   
   set.seed(67)
   
+  ## creates list of simulated arrivals
   result <- simulate_arrivals(rates, "2026-12-02 00:00:00", "2026-12-03 00:00:00")
   
-  expect_true(all(c("A","B") %in% result$origin))
-  expect_true(all(c("B","C") %in% result$destination))
-  
+  ## checks if all pair combinations appear in origin and destination columns
+  expect_true(all(c("a","b") %in% result$origin))
+  expect_true(all(c("b","c") %in% result$destination))
 })
 
 #repeat simulation average over same day to ensure they are as expected 
-## adjusted audrey's code
 ## WORKS
 test_that("repeated simulation avg are as we expect", {
   ## creates fake tibble for example a-b pair for all hours in a day
@@ -47,6 +71,49 @@ test_that("repeated simulation avg are as we expect", {
 
 ## PLACEMENT EVALUATION TEST IDEAS 
 #test that iterating inventory in the estimate_percentage function doesn't go below zero 
-
+test_that("inventory in the estimate_percentage function doesn't go below zero", {
+  
+  ## creates fake tibble for example station pairs
+  simulation <- tibble(origin = c("a", "b", "a"),
+                       destination = c("c", "b", "c"))
+  
+  inventory <- c(a = 1, b = 2, c = 1)
+  
+  result <- estimate_percentage(simulation, inventory)
+  
+  ## checks that all inventory amounts are positive
+  expect_true(all(result$simulation$cumulative_inventory >= 0))
+  expect_true(all(result$final_inventory >= 0))
+})
 
 #Test unserved and served equals total requests for each run of estimate_percentage function 
+test_that("served and unserved equals total requests for each run", {
+  
+  simulation <- tibble(origin = c("a", "b", "a", "c", "c"),
+                       destination = c("c", "b", "c", "c", "a"))
+  
+  inventory <- c(a = 1, b = 2, c = 1)
+  
+  result <- estimate_percentage(simulation, inventory)
+  
+  ## stores unserved and served request totals
+  served <- sum(result$simulation$satisfied == 1)
+  unserved <- sum(result$simulation$satisfied == 0)
+  
+  ## is the sum of unserved and served requests equal to the count of all estimated percentages?
+  expect_equal(served+unserved, nrow(simulation))
+})
+
+## tests to see if percent of requests satisfied is non-negative and between [0, 1]
+test_that("percent is non-negative and between zero and one", {
+  
+  simulation <- tibble(origin = c("a", "b", "a"),
+                       destination = c("c", "b", "c"))
+  
+  inventory <- c(a = 1, b = 2, c = 1)
+  
+  result <- estimate_percentage(simulation, inventory)
+  
+  expect_true(result$percentage >= 0 & result$percentage <= 1)
+  expect_true(sign(result$percentage) != -1)
+})
