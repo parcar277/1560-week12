@@ -81,7 +81,7 @@ set.seed(NULL)
 
 summary(p)
 
-#Confidence interval function from Stack Overflow 
+#Confidence interval function 
 confidence_interval <- function(vector, interval) {
   # Standard deviation of sample
   vec_sd <- sd(vector)
