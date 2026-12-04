@@ -20,14 +20,10 @@ bikes <- bikes |>
          start_time = ymd_hms(start_time, tz = "UTC"),
          end_time = ymd_hms(end_time, tz = "UTC"))
 
-## FUNCTION TO ESTIMATE REQUESTS
+## Create function to estimate arrival rates per hour
 estimate_arrival_rates <- function(data, window_start, window_end) {
-  
-  # 1. CHECK THE INPUT (the data were already cleaned in Step 0)
-  needed <- c("start_station", "end_station", "start_time", "end_time")
-  if (!all(needed %in% names(data))) {
-    stop("`data` must have columns: ", paste(needed, collapse = ", "))
-  }
+
+  #Create stop to ensure that the data inputted matches how we cleaned the data table above
   if (!is.character(data$start_station) || !is.character(data$end_station) ||
       !inherits(data$start_time, "POSIXct") ||
       !inherits(data$end_time, "POSIXct")) {
@@ -36,36 +32,43 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
   
   trips <- data %>% 
     mutate(row = row_number())    # keep original row order
-  
-  if (anyNA(trips[needed])) {
-    stop("Stations and times must not be missing.")
+
+  #Check if there are any NA values using anyNA function 
+  must_have <- c("start_station", "end_station", "start_time", "end_time")
+
+  if (anyNA(trips[must_have])) {
+    stop("Stations and time values must have no NA values.")
   }
+
+  #Check to ensure end time is after start time -- iterate accross using any 
   if (any(trips$end_time < trips$start_time)) {
-    stop("Every end_time must be at or after its start_time.")
+    stop("All End_time values must be equal to or after given start_time.")
   }
-  
+
+  #Convert inputted start and end window to POSIXct date and time class 
   window_start <- as.POSIXct(window_start, tz = "UTC")
   window_end <- as.POSIXct(window_end, tz = "UTC")
-  n_days <- as.numeric(difftime(window_end, window_start, units = "days"))
-  
-  if (is.na(n_days) || n_days < 1 || n_days != round(n_days) ||
+  #calculate the difference between start and end time and convert to numeric value
+  days <- as.numeric(difftime(window_end, window_start, units = "days"))
+
+  #Use days to calculate stops, including days must be greater or equal to one because 
+  #stated start_time has to be before end_time, must be whole days, and must be by hour not min or sec
+  if (is.na(days) || days < 1 || days != round(days) ||
       format(window_start, "%M:%S") != "00:00") {
     stop("The window must start on the hour and cover a whole number of days.")
   }
   
-  # EVENT TABLE
-  # priority orders events with the same time:
-  # 1 = rebalancing addition, 2 = customer departure,
-  # 3 = customer arrival, 4 = rebalancing removal
+  # Create an event table
+  #Remove R values from start_station -- there are none on the end_station
   customers <- trips %>% 
-    filter(start_station != "R", end_station != "R")
-  
+    filter(start_station != "R")
+
   added <- trips %>% 
     filter(start_station == "R")
-  
-  removed <- trips %>% 
-    filter(end_station == "R")
-  
+
+  #Create priority to break tie should times equal one another when doing cumulative sum later
+  # 1 = rebalancing addition, 2 = bike departure (customer),
+  # 3 = bike arrival (customer) 
   events <- bind_rows(
     tibble(station = added$end_station, time = added$end_time,
            change = 1, priority = 1, row = added$row),
@@ -74,70 +77,68 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
            change = -1, priority = 2, row = customers$row),
     
     tibble(station = customers$end_station, time = customers$end_time,
-           change = 1, priority = 3, row = customers$row),
-    
-    tibble(station = removed$start_station, time = removed$start_time,
-           change = -1, priority = 4, row = removed$row)
+           change = 1, priority = 3, row = customers$row)
   )
   
-  # 3. HOUR MARKERS
-  # added a "no change" event at every hr mark (and at window end) for
-  # every station
-  # then, the gap between 2 consecutive events at a station is always in
-  # a single hour!
+  # Add every hour listed and mark them as change = 0 becuase no bike movement at station for given hour 
+  # Mark seperate priority 5 so all other activites recorded on hour happen and can calculate 
+  # percentage of avalibility for each hour later 
   hour_marks <- seq(window_start, window_end, by = "hour")
-  
+  #ensure every hour is listed per station 
   markers <- expand_grid(station = unique(events$station),
                          time = hour_marks) %>%
     mutate(change = 0, priority = 5, row = 0)
   
-  # 4. INVENTORY AFTER EVERY EVENT (WEEK 10) 
-  # every station starts at 0
-  # cumsum() does the same job as the week 10 loop, this is just easier for me
-  # next_time = when station next event happens 
+  # Alternative to week #10 loop using grouping by station to calculate cumulative count 
+  # Every station starts at 0
+  #Create unified table with events and hour markers (made using expand grid) 
   inventory <- bind_rows(events, markers) %>%
     arrange(time, priority, row) %>%
     group_by(station) %>%
+    #use mutate to count cumulative sum for change column (numeric) and 
+    #create a new column called next_time to show how long the printed cumulative sum lasts for 
     mutate(count = cumsum(change),
            next_time = lead(time)) %>%
     ungroup()
   
-  if (any(inventory$count < 0)) {
-    warning("Some station counts are negative (a bike left an empty ",
-            "station); those periods count as unavailable.")
-  }
-  
-  # 5. AVAILABILITY
-  # calculates share of each hour with at least one bike
-  # count stays the same from `time` until `next_time`
-  availability <- inventory %>%
-    filter(time >= window_start, time < window_end, !is.na(next_time)) %>%
+  # 5. calculate avalibility for every station for every hour. This allows you to do this accross day as well.
+  availability <- inventory |>
+  #filter to within start and end days 
+    filter(time >= window_start, time < window_end, !is.na(next_time)) |>
     
     mutate(hour = hour(time),
+           #creates seconds column to keep track of differences between current and next time 
            seconds = as.numeric(difftime(next_time, time, units = "secs")),
+           #counts seconds if count is greater then zero and ignores if otherwise 
            seconds_with_bike = ifelse(count > 0, seconds, 0)) %>%
     
     group_by(origin = station, hour) %>%
+    #gets sum of all seconds with bike after grouping by station and hour
     summarise(availability = sum(seconds_with_bike) / (n_days * 3600), .groups = "drop")
   
-  # 6. OBSERVED DEPARTURES PER DAY (all 24 hours) 
+  # create observed rate table by pairing origin and destination 
   observed <- customers %>%
+    #filter by start and end dates 
     filter(start_time >= window_start, start_time < window_end) %>%
-    
+    #isolate hour from the start_time 
     mutate(hour = hour(start_time)) %>%
+    #counts number of trips per hour per station combination and creates new column n to tally 
     count(origin = start_station, destination = end_station, hour) %>%
-    
+    #similat to expand grid, compleate takes all show combinations of origin and destination and expands 
+    #by hours (0-23). Those with no trips are listed as 0 trips but shown in table. 
     complete(nesting(origin, destination), hour = 0:23,
              fill = list(n = 0)) %>%
-    
-    mutate(observed_rate = n / n_days)
+    #divides by number of days to get observed_rate value -- this will be used to calculate mu
+    mutate(observed_rate = n / days)
   
-  # 7. ADJUST FOR AVAILABILITY
+  # Using availability and observed rate calculate mu 
   observed %>%
     left_join(availability, by = c("origin", "hour")) %>%
+    #Create rate (mu) based on the observed rate and bike availability  
     mutate(rate = ifelse(availability > 0,
+                         #if avilabilty is 0 (no negatives), then make mu NA
                          observed_rate / availability, NA)) %>%
-    
+    #Select and arrange values 
     select(origin, destination, hour, observed_rate, availability, rate) %>%
     arrange(origin, destination, hour)
 }
@@ -148,11 +149,7 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
 
 library(tidyverse)
 library(testthat)
-set.seed(1560)
-
-##### ADD THIS TO TOP OF WEEK 12 CODE FILE
-##### source("estimate_arrival_rates.R")
-##### source("simulate_arrivals.R")
+set.seed(559)
 
 simulate_arrivals <- function(rates, start_time, end_time) {
   
