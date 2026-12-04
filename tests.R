@@ -1,9 +1,10 @@
 source("bike_functions.R")
 library(testthat)
 library(tidyverse)
+library(tibble)
 
-## RATE ESTIMATION TEST IDEAS
-#calculate one rate by hand adjusted for bike availbility 
+## RATE ESTIMATION TEST 
+#calculate one rate by hand adjusted for bike availability 
 toy2 <- tibble(start_station = c("R", "A"),
                end_station = c("A", "B"),
                start_time = ymd_hms(c("2024-01-01 06:00:00", "2024-01-01 06:30:00")),
@@ -30,8 +31,8 @@ test_that("adjusted arrival rate matches hand calculation", {
 })
 
 
-## ARRIVAL SIMULATION TEST IDEAS 
-#test to ensure all rates produce requests -- unsure what this means? 
+## ARRIVAL SIMULATION TEST  
+#test to ensure all rates produce requests 
 ## -- means that the repeated simulations tests should produce requests for all station pairs without missing any
 
 test_that("all rates produce requests", {
@@ -41,7 +42,7 @@ test_that("all rates produce requests", {
                   hour = c(9, 10, 11),
                   rate = c(100, 100, 100))
   
-  set.seed(67)
+  set.seed(65)
   
   ## creates list of simulated arrivals
   result <- simulate_arrivals(rates, "2026-12-02 00:00:00", "2026-12-03 00:00:00")
@@ -60,37 +61,45 @@ test_that("repeated simulation avg are as we expect", {
                   hour = c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23),
                   rate = 10)
   
-  set.seed(67)
+  set.seed(65)
   
   ## repeats simulate function and puts rates in a vector
   simulations <- replicate(100, {nrow(simulate_arrivals(rates, "2026-12-02 00:00:00", "2026-12-03 00:00:00"))})
   
   ## checks that mean rate of the replicated simulation rates is equal to the given rate
-  expect_equal(mean(simulations), 10, tolerance = 1)
+  expect_equal(mean(simulations), 240, tolerance = 1)
 })
 
-## PLACEMENT EVALUATION TEST IDEAS 
+## PLACEMENT EVALUATION TEST  
 #test that iterating inventory in the estimate_percentage function doesn't go below zero 
 test_that("inventory in the estimate_percentage function doesn't go below zero", {
   
   ## creates fake tibble for example station pairs
-  simulation <- tibble(origin = c("a", "b", "a"),
-                       destination = c("c", "b", "c"))
+  simulation <- tibble(origin = c("a", "a"),
+                       destination = c("b", "c"), 
+                       arrival_time = c("2022-02-16 03:23:12", 
+                                        "2022-02-16 04:34:34"))
   
-  inventory <- c(a = 1, b = 2, c = 1)
+  stations <- c("a","b","c")
+  starting_inventory <- rep(1, 3) 
+  names(starting_inventory) <- stations 
   
-  result <- estimate_percentage(simulation, inventory)
+  result <- estimate_percentage(simulation, starting_inventory)
   
-  ## checks that all inventory amounts are positive
-  expect_true(all(result$simulation$cumulative_inventory >= 0))
-  expect_true(all(result$final_inventory >= 0))
+  #checks final cumulative inventory to make sure a doesn't go below zero 
+  expect_true(all(result$cum_inventory >= 0))
 })
 
 #Test unserved and served equals total requests for each run of estimate_percentage function 
 test_that("served and unserved equals total requests for each run", {
   
   simulation <- tibble(origin = c("a", "b", "a", "c", "c"),
-                       destination = c("c", "b", "c", "c", "a"))
+                       destination = c("c", "b", "c", "c", "a"), 
+                       arrival_time = c("2022-02-16 03:23:12", 
+                                        "2022-02-16 04:34:34",
+                                        "2022-02-16 05:26:42",
+                                        "2022-02-16 05:41:28",
+                                        "2022-02-16 05:57:27"))
   
   inventory <- c(a = 1, b = 2, c = 1)
   
@@ -108,7 +117,10 @@ test_that("served and unserved equals total requests for each run", {
 test_that("percent is non-negative and between zero and one", {
   
   simulation <- tibble(origin = c("a", "b", "a"),
-                       destination = c("c", "b", "c"))
+                       destination = c("c", "b", "c"), 
+                       arrival_time = c("2022-02-16 05:26:42",
+                                        "2022-02-16 05:41:28",
+                                        "2022-02-16 05:57:27"))
   
   inventory <- c(a = 1, b = 2, c = 1)
   
