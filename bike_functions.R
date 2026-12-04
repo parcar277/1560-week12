@@ -6,7 +6,7 @@ library(tidyverse)
 library(testthat)
 
 #Load data 
-bikes_raw <- read.csv("/Users/ianzmccollum/Desktop/course_files_export/Data/sample_bike.csv")
+bikes_raw <- read.csv("INSERT CSV FILE")
 
 #Clean data 
 bikes <- bikes_raw |>
