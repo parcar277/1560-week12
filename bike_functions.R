@@ -208,7 +208,7 @@ simulate_arrivals <- function(rates, start_time, end_time) {
     # get how many of simulated arrivals should keep 
     accept_prob <- hourly[hour(times) + 1] / M
     #then filter candidate arrivals by acceptence prob. Runif generates value between 0 and 1 for every 
-    #candidate arrival. If value velow acceptance prob. kepts. 
+    #candidate arrival. If value < acceptance prob. --> keep. 
     keep <- runif(length(times)) < accept_prob
 
     #construct data table for each origion destination pair and add kept arrival times. 
