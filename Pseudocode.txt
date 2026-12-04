@@ -1,7 +1,27 @@
 Pseudocode: 
 
-First data will be loaded and cleaned using the read.csv function and the sample_bike data set. The raw data will be cleaned with stations converted to characters and the date time converted to ymd_hms using the lubridate package. Then construct the first function estimate_arrival_rate. After this you will plug in this function to the second function simulate_arrivals() using this as your data for each day.
+First data will be loaded and cleaned using the read.csv function and the sample_bike data set. 
+The raw data will be cleaned with stations converted to characters and the date time converted to 
+ymd_hms using the lubridate package. Then cleaned data will first be fed through the 
+estimate_arrival_rate function. After, call the first  you will plug in this function to the second function simulate_arrivals() using 
+this as your data for each day.
 
-Then use these function to evaluate different placements. Using the simulate_arrivals() function, call the function for one day and set the data equal to "rates," the output of the simulation function across the entire week. The output will include trips with the origin, destination, and arrival time listed for each. Using this information a fourth column will be added using a loop similar to that in lab #10. Within this loop, instead of the initial amounts for each station set to zero, they will be set to the values of the initial fleet deployment. Then, an inventory will be taken for each row with the origin inventory printed (before the trip) and then both the origin and destination updated in the tracking data frame using a for loop. Once the fourth column is calculated, a fifth row will be added determining if that particular trip can be completed or not completed. If yes, then it will appear to be a 1 and if not, then it will be a zero. This can be done using a for loop with an else argument. Finally the number of trips not completed because of a missing bike (number of values with 0) will be added using the sum() function. Then, this process will be repeated to compare placements over 100-200 days with the total number of uncompleted trips averaged. This will constitute the measure to compare different placements. This same process will be completed at least two times, with one fleet distribution having the same number of bikes at each station and the other having an increasing number. Whichever has the least amount of uncompleted trips will be considered the optimal placement of bikes.
+Then use these function to evaluate different placements. Using the simulate_arrivals() function, 
+call the function for one day and set the data equal to "rates," the output of the simulation 
+function across the entire week. The output will include trips with the origin, destination, 
+and arrival time listed for each. Using this information a fourth column will be added using a 
+loop similar to that in lab #10. Within this loop, instead of the initial amounts for each station 
+set to zero, they will be set to the values of the initial fleet deployment. Then, an inventory 
+will be taken for each row with the origin inventory printed (before the trip) and then both the 
+origin and destination updated in the tracking data frame using a for loop. Once the fourth column 
+is calculated, a fifth row will be added determining if that particular trip can be completed or 
+not completed. If yes, then it will appear to be a 1 and if not, then it will be a zero. This can
+be done using a for loop with an else argument. Finally the number of trips not completed because 
+of a missing bike (number of values with 0) will be added using the sum() function. Then, this 
+process will be repeated to compare placements over 100-200 days with the total number of 
+uncompleted trips averaged. This will constitute the measure to compare different placements. 
+This same process will be completed at least two times, with one fleet distribution having the 
+same number of bikes at each station and the other having an increasing number. Whichever has 
+the least amount of uncompleted trips will be considered the optimal placement of bikes.
 
 Finally, the recommendation of placements will be achieved through a summary table.
