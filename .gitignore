@@ -5,9 +5,7 @@
 # Session Data files
 .RData
 .RDataTmp
-
-# User-specific files
-.Ruserdata
+CSV File: sample_bike.csv
 
 # Example code in package build process
 *-Ex.R
