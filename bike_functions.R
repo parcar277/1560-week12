@@ -114,7 +114,7 @@ estimate_arrival_rates <- function(data, window_start, window_end) {
     
     group_by(origin = station, hour) %>%
     #gets sum of all seconds with bike after grouping by station and hour
-    summarise(availability = sum(seconds_with_bike) / (n_days * 3600), .groups = "drop")
+    summarise(availability = sum(seconds_with_bike) / (days * 3600), .groups = "drop")
   
   # create observed rate table by pairing origin and destination 
   observed <- customers %>%
