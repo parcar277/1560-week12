@@ -1,9 +1,17 @@
 # ESTIMATE ARRIVAL RATES FUNCTION 
 
 #Load libraries and set seed to prevent changed outputs 
-set.seed(123)
 library(tidyverse)
-library(testthat)
+
+# Clean bike function
+clean_bikes <- function(path) {
+  read.csv(path) %>%
+    select(start_station, end_station, start_time, end_time) %>%
+    mutate(start_station = as.character(start_station),
+           end_station   = as.character(end_station),
+           start_time    = ymd_hms(start_time, tz = "UTC"),
+           end_time      = ymd_hms(end_time, tz = "UTC"))
+}
 
 #Load data 
 bikes_raw <- read.csv("/Users/ianzmccollum/Desktop/course_files_export/Data/sample_bike.csv")
@@ -222,3 +230,38 @@ simulate_arrivals <- function(rates, start_time, end_time) {
   arrange(arrivals, arrival_time)
 }
 
+# Fill NA rates function (0 if all NA, mean for non-NA hrs)
+fill_na_rates <- function(rates) {
+  rates |>
+    group_by(origin, destination) |>
+    mutate(rate = ifelse(is.na(rate), mean(rate, na.rm = TRUE), rate),
+           rate = ifelse(is.nan(rate), 0, rate)) |>   # all-NA pair: mean is NaN
+    ungroup()
+}
+
+# Estimate percentage function to see how many requests were satisified for one day
+estimate_percentage <- function(requests, inventory) {
+  stopifnot(all(c(requests$origin, requests$destination) %in% names(inventory)))
+  n <- nrow(requests)
+  cumulative_inventory <- satisfied <- numeric(n)
+  for (i in seq_len(n)) {
+    from <- requests$origin[i]
+    to   <- requests$destination[i]
+    cumulative_inventory[i] <- inventory[from] 
+    if (inventory[from] >= 1) {
+      satisfied[i] <- 1
+      inventory[from] <- inventory[from] - 1
+      inventory[to]   <- inventory[to] + 1       
+    }
+  }
+  list(simulation = tibble(cumulative_inventory, satisfied),
+       percentage = mean(satisfied),
+       cum_inventory = inventory)
+}
+
+# Creating a confidence interval confidence_interval <- 
+function(x, level = 0.95) {
+  if (sd(x) == 0) return(c(lower = x[1], upper = x[1]))  
+  ci <- t.test(x, conf.level = level)$conf.int
+  c(lower = ci[1], upper = ci[2])
+}
