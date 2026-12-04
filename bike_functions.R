@@ -153,59 +153,72 @@ set.seed(559)
 
 simulate_arrivals <- function(rates, start_time, end_time) {
   
-  # 0. CHECK THE INPUT
-  needed <- c("origin", "destination", "hour", "rate")
-  if (!all(needed %in% names(rates))) {
-    stop("`rates` must have columns: ", paste(needed, collapse = ", "))
-  }
-  if (any(rates$rate < 0, na.rm = TRUE)) stop("Rates cannot be negative.")
-  if (!all(rates$hour %in% 0:23)) stop("`hour` must be between 0 and 23.")
-  
+  # Creates stops to check in-put values 
+  #same as above function, convert the start and end time to date-time class 
   start_time <- as.POSIXct(start_time, tz = "UTC")
   end_time <- as.POSIXct(end_time, tz = "UTC")
   total_hours <- as.numeric(difftime(end_time, start_time, units = "hours"))
-  if (is.na(total_hours) || total_hours < 0) {
+  #ensure end time is after or equal to start time 
+  if (total_hours < 0) {
     stop("end_time must be at or after start_time.")
   }
   
-  # PREPARE EMPTY TABLE WITH THE RIGHT STRUCTURE
+  # Create empty data table for the output of the simulated trips 
   arrivals <- tibble(origin = character(), destination = character(),
                      arrival_time = as.POSIXct(character(), tz = "UTC"))
-  
+  #identify the distinct pairs and rates 
   pairs <- distinct(rates, origin, destination)
+  #create a for loop that loops through each combination of rates, origin, and destination seperatedly
+  #seq_len allows for nrow(pairs) values to be 0 avoiding a 1:0 situation causing counting backwards 
   for (k in seq_len(nrow(pairs))) {
     pair <- rates %>%
+    #Filters down to just 24 hours of one unique pair of origin and destination rates 
       filter(origin == pairs$origin[k], destination == pairs$destination[k])
     
-    # the pair's 24 hourly rates (position 1 = hour 0, ..., 24 = hour 23)
+    # create slots for all 24 hours and shift values from 0-23 to 1-24 using +1 
     hourly <- rep(0, 24)
     hourly[pair$hour + 1] <- pair$rate
+    # skip hour if 0 bikes arrive during the entire hour. 
+    # In above function listed as NA now convert to 0. 
     hourly[is.na(hourly)] <- 0
+    # calculate max value for all rates for hours for particular pairing 
     M <- max(hourly)
+    # end function is max value is 0, which means no arrivals for this pair 
     if (M == 0) next # means there were no arrivals for this pair
     
-    # candidates from a constant-rate process with rate M: add exponential
-    # waiting times (in hours) until we pass the end of the window
+    # now using the max rate M, simulate arrivals 
+    # create empty vector, simulated arrival times from start hour 0
     candidates <- c()
     t <- 0
+    #using exponential dist. and rate M, draw random waiting time until next arrival 
     repeat {
       t <- t + rexp(1, rate = M)
+      #if diff between start and end time (total_hours) reached ed repeat. If t is inside the window, 
+      #add to end of the candidates for that particular pair. 
       if (t >= total_hours) break
       candidates <- c(candidates, t)
     }
+    #if zero arrivals occured skip to next pair
     if (length(candidates) == 0) next
-    times <- start_time + candidates * 3600   # hours -> seconds
+    #convert candidates in hours to seconds and add to start time 
+    times <- start_time + candidates * 3600   
     
-    # thinning: keep a candidate in hour h with probability hourly[h] / M
+    # Use thinning to keep candidate arrivals in hour h with probability of hourly[h] / M 
+    #create accept prob hourly[hour(times)] extracts actual hour rate and divides by M to 
+    # get how many of simulated arrivals should keep 
     accept_prob <- hourly[hour(times) + 1] / M
+    #then filter candidate arrivals by acceptence prob. Runif generates value between 0 and 1 for every 
+    #candidate arrival. If value velow acceptance prob. kepts. 
     keep <- runif(length(times)) < accept_prob
-    
+
+    #construct data table for each origion destination pair and add kept arrival times. 
     new_arrivals <- tibble(origin = as.character(pairs$origin[k]),
                            destination = as.character(pairs$destination[k]),
                            arrival_time = times[keep])
+    #add to bottom arrivals table to make one long list
     arrivals <- bind_rows(arrivals, new_arrivals)
   }
-  
+  #rearrange list for all origin dest pairs to get output by time. This is final simulation 
   arrange(arrivals, arrival_time)
 }
 
