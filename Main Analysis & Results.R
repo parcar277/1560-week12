@@ -15,12 +15,12 @@ estimate_percentage <- function(simulation, cumulative_inventory) {
     #Subtract
     cumulative_inventory[origin_station] <- 
       (cumulative_inventory[origin_station] - 1) 
-      
-    }
     
     destination_station <- simulation$destination[i] #Find destination station
     cumulative_inventory[destination_station] <- 
       (cumulative_inventory[destination_station] + 1)
+      
+    }
     
   }
   
@@ -74,7 +74,7 @@ set.seed(1560)
 for(i in 1:100) {
   
   simulation <- simulate_arrivals(rates, "2022-02-16", "2022-02-17")
-  p[i] <- estimate_percentage(simulation, cumulative_inventory)
+  p[i] <- estimate_percentage(simulation, cumulative_inventory)$percentage
   
 }
 
@@ -110,7 +110,7 @@ p <- rep(0,100)
 for(i in 1:100) {
   
   simulation <- simulate_arrivals(rates, "2022-02-16", "2022-02-17")
-  p[i] <- estimate_percentage(simulation, cumulative_inventory)
+  p[i] <- estimate_percentage(simulation, cumulative_inventory)$percentage
   
 }
 
