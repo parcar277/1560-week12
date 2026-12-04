@@ -27,7 +27,7 @@ With an even allocation of 25 bikes per station, on average, the simulation resu
 
 With an uneven allocation of 85 bikes for five stations and 0 bikes for the remaining stations, on average, the simulation results for 100 days demonstrate that 71.63 percent of the requests are satisfied. The confidence interval is [0.7096571, 0.7228465] and the minimum and maximum values are 0.6494 and 0.7952, respectively. This suggests that the drastically uneven allocation is satisfying a large majority of requests, however not as many as in the even allocation. 
 
-These statistics suggest that of the two allocations studied, given a fleet size of 425, the even allocation should be implemented and 25 bikes should be placed at each station. On average, 93.01 percent of requests are satisfied with this allocation on a given day. 
+These statistics suggest that of the two allocations studied, given a fleet size of 425, the even allocation should be implemented and 25 bikes should be placed at each station. On average, 92.90 percent of requests are satisfied with this allocation on a given day. 
 
 ## TESTS
 This file contains the tests we implemented to ensure that the functions were behaving as expected. 
