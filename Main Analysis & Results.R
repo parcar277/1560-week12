@@ -4,9 +4,6 @@
 #Create function to simulate one day
 
 estimate_percentage <- function(simulation, cumulative_inventory) {
-
-  simulation$cumulative_inventory <- numeric(nrow(simulation))
-  simulation$satisfied <- numeric(nrow(simulation))
   
   for(i in 1:nrow(simulation)) {
     
