@@ -1,16 +1,20 @@
 # ESTIMATE ARRIVAL RATES FUNCTION 
 
+#Load libraries and set seed to prevent changed outputs 
+set.seed(123)
 library(tidyverse)
 library(testthat)
-set.seed(1560)
 
-## not sure if we want to keep all these tests
-## add roxygen?
-bikes_raw <- read.csv("~/STAT1560/Data_export/sample_bike.csv")
+#Load data 
+bikes_raw <- read.csv("/Users/ianzmccollum/Desktop/course_files_export/Data/sample_bike.csv")
 
-## DATA CLEANING
-bikes <- bikes_raw %>%
-  select(-X) %>% # drop saved row index
+#Clean data 
+bikes <- bikes_raw |>
+  #remove unessisary row number column 
+  select(-X, -customer_type) 
+
+#standardize data using lubridate function ymd_hms and as.character 
+bikes <- bikes |>
   mutate(start_station = as.character(start_station),
          end_station = as.character(end_station),
          start_time = ymd_hms(start_time, tz = "UTC"),
