@@ -1,3 +1,6 @@
+# Functions in this file are listed in the following folder: 
+# bike_functions.R" 
+
 #Create function to simulate one day
 
 estimate_percentage <- function(simulation, cumulative_inventory) {
